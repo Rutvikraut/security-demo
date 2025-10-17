@@ -14,6 +14,8 @@ import javax.crypto.SecretKey;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
+import com.example.demo.utils.Role;
+
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
@@ -37,8 +39,9 @@ public class JWTService {
 		
 	}
 
-	public String generateToken(String username) {
+	public String generateToken(String username,Role role) {
 		Map<String, Object> claims = new HashMap<>();
+		claims.put("role", role.name());
 		
 		return Jwts.builder()
 				.claims()
@@ -88,6 +91,10 @@ public class JWTService {
 	
 	private Date extractExpiration(String token) {
         return extractClaim(token, Claims::getExpiration);
+    }
+	
+	public String extractRole(String token) {
+        return extractClaim(token, claims -> claims.get("role", String.class));
     }
 
 }
